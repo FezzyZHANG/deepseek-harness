@@ -41,7 +41,7 @@ Green means: an inserted `bash` row carries `@deepseek-ai/dsh-gitbash-local`; `p
 pnpm exec vitest run packages/shell/gitbash-local --reporter=dot 2>&1 | tail -n 30
 ```
 
-Green means: `executor.spec.ts` (45 tests) and `settings.spec.ts` pass, plus `loader.spec.ts` boots the examples fixture through the real app/boot path. On a host without Git Bash the real-process suites and the loader smoke self-skip (the probe requires an MSYS-family `uname -s`, so a WSL `bash.exe` never qualifies) — name the skip cause in the report and stop here for composition-only validation; Tiers 2+ are meaningless without a real Git Bash.
+Green means: `executor.spec.ts` and `settings.spec.ts` pass in full, plus `loader.spec.ts` boots the examples fixture through the real app/boot path. On a host without Git Bash the real-process suites and the loader smoke self-skip (the probe requires an MSYS-family `uname -s`, so a WSL `bash.exe` never qualifies) — name the skip cause in the report and stop here for composition-only validation; Tiers 2+ are meaningless without a real Git Bash.
 
 ## Tier 2 — live-model dialect probes (needs DEEPSEEK_API_KEY)
 
