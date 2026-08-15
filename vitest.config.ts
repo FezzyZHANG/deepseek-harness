@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { resolvePwshPath } from './packages/shell/pwsh-local/src/resolve.ts'
+import { isGitbashUname, resolveGitbashPath } from './packages/shell/gitbash-local/src/resolve.ts'
 import { defineConfig } from 'vitest/config'
 import { standardDecoratorPlugin, vitestExecArgv } from './vitest.shared.ts'
 import { COVERAGE_EXEMPT_ENV, coverageExemptHeavySuites } from './scripts/coverage-exempt.ts'
@@ -81,6 +82,18 @@ const pwshCoverageExclusions = spawnSync(resolvePwshPath(), ['-NoLogo', '-NoProf
       'packages/shell/pwsh-local/src/index.ts',
       'packages/shell/pwsh-sandbox/src/**/*.ts',
     ]
+
+// gitbash-local's run/start/lifecycle suites self-skip without a real Git Bash
+// (executor.spec.ts hasGitbash, which additionally requires an MSYS-family
+// `uname -s` so a WSL `bash.exe` never qualifies), leaving the file far below
+// per-file 100% on Git-Bash-less hosts; the exemption keeps those hosts green
+// while Windows runners ship Git and still enforce the full bar. The probe
+// runs the suites' own resolution and discriminator (the dependency-free
+// resolve.ts module), so the exemption is active exactly when the suites skip.
+const gitbashProbe = spawnSync(resolveGitbashPath(), ['-c', 'uname -s'], { encoding: 'utf8' })
+const gitbashCoverageExclusions = gitbashProbe.status === 0 && isGitbashUname(gitbashProbe.stdout)
+  ? []
+  : ['packages/shell/gitbash-local/src/index.ts']
 
 const testIncludes = [
   'packages/*/*/tests/**/*.spec.{ts,tsx}',
@@ -265,6 +278,7 @@ export default defineConfig({
         ...windowsOnlyCoverageExclusions,
         ...windowsRunnerCoverageExclusions,
         ...pwshCoverageExclusions,
+        ...gitbashCoverageExclusions,
       ],
       // 100% or it doesn't merge (docs/testing.md: excessive tests are welcome).
       // Per-file so a well-covered big file can't subsidize a bare one.

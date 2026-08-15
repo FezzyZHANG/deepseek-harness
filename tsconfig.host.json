@@ -204,6 +204,7 @@
     { "path": "./packages/shell/bash-local" },
     { "path": "./packages/shell/shell-env" },
     { "path": "./packages/shell/pwsh-local" },
+    { "path": "./packages/shell/gitbash-local" },
     { "path": "./packages/shell/pwsh-sandbox" },
     { "path": "./packages/shell/tool-pwsh" },
     { "path": "./native/landlock-run/packages/entry" },
